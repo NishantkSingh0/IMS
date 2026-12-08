@@ -3,15 +3,19 @@ import { inventoryAPI } from '../services/api';
 import toast from 'react-hot-toast';
 import { FaRupeeSign } from "react-icons/fa";
 import { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { FiPackage, FiAlertTriangle, FiTrendingUp, FiTrendingDown, FiDownload } from 'react-icons/fi';
+import { FiPackage, FiAlertTriangle, FiTrendingUp, FiTrendingDown, FiDownload, FiTrash2 } from 'react-icons/fi';
+import ConfirmModal from '../components/ConfirmModal';
+import { useAuth } from '../context/AuthContext';
 
 const Inventory = () => {
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState(null);
   const [lowStockProducts, setLowStockProducts] = useState([]);
   const [outOfStockProducts, setOutOfStockProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
+  const [confirmModal, setConfirmModal] = useState({ isOpen: false, onConfirm: null, title: '', message: '' });
 
   useEffect(() => {
     fetchInventoryData();
@@ -65,6 +69,29 @@ const Inventory = () => {
     } catch (error) {
       toast.error('Failed to export low stock products');
     }
+  };
+
+  const handleDeleteOutOfStock = (product) => {
+    setConfirmModal({
+      isOpen: true,
+      onConfirm: async () => {
+        try {
+          await inventoryAPI.deleteProduct(product.id);
+          toast.success('Product deleted successfully');
+          fetchInventoryData();
+        } catch (error) {
+          toast.error('Failed to delete product');
+        } finally {
+          setConfirmModal({ isOpen: false, onConfirm: null, title: '', message: '' });
+        }
+      },
+      title: 'Delete Product',
+      message: `Are you sure you want to delete "${product.name}"? This action cannot be undone.`,
+      type: 'danger',
+      showCancel: true,
+      confirmText: 'Delete',
+      cancelText: 'Cancel'
+    });
   };
 
   const handleExportOutOfStockExcel = async () => {
@@ -348,9 +375,20 @@ const Inventory = () => {
                     <p className="font-medium text-gray-900">{product.name}</p>
                     <p className="text-sm text-gray-500">SKU: {product.sku}</p>
                   </div>
-                  <div className="text-right">
-                    <p className="font-semibold text-red-600">OUT OF STOCK</p>
-                    <p className="text-xs text-gray-500">Min: {product.min_stock_level}</p>
+                  <div className="flex items-center gap-3">
+                    <div className="text-right">
+                      <p className="font-semibold text-red-600">OUT OF STOCK</p>
+                      <p className="text-xs text-gray-500">Min: {product.min_stock_level}</p>
+                    </div>
+                    {user?.role === 'owner' && (
+                      <button
+                        onClick={() => handleDeleteOutOfStock(product)}
+                        className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-100 rounded-lg"
+                        title="Delete product"
+                      >
+                        <FiTrash2 className="w-4 h-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -375,6 +413,18 @@ const Inventory = () => {
           ))}
         </div>
       </div> */}
+
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal({ isOpen: false, onConfirm: null, title: '', message: '' })}
+        onConfirm={confirmModal.onConfirm}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        type={confirmModal.type}
+        showCancel={confirmModal.showCancel}
+        confirmText={confirmModal.confirmText}
+        cancelText={confirmModal.cancelText}
+      />
     </div>
   );
 };

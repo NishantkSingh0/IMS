@@ -11,7 +11,7 @@ const FIELDS = [
   { name: 'address', label: 'Address', required: true, span: 2 },
   { name: 'city', label: 'City', required: true },
   { name: 'state', label: 'State', required: true },
-  { name: 'pincode', label: 'Pincode', required: true, maxLength: 10 },
+  { name: 'pincode', label: 'Pincode', maxLength: 10 },
 ];
 
 const VendorFormModal = ({ initialName, onClose, onCreated }) => {

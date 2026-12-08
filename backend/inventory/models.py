@@ -37,7 +37,7 @@ class Supplier(models.Model):
     address = models.TextField()
     city = models.CharField(max_length=100)
     state = models.CharField(max_length=100)
-    pincode = models.CharField(max_length=10)
+    pincode = models.CharField(max_length=10, blank=True)
     gst_number = models.CharField(max_length=20, blank=True)
     notes = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
