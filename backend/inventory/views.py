@@ -252,9 +252,9 @@ class ProductViewSet(viewsets.ModelViewSet):
         return ProductSerializer
 
     def get_permissions(self):
-        if self.action in ['create', 'destroy']:
+        if self.action in ['create']:
             return [IsOwner()]
-        if self.action in ['update', 'partial_update', 'adjust_stock', 'export_excel', 'low_stock_export_excel', 'out_of_stock_export_excel', 'history']:
+        if self.action in ['update', 'partial_update', 'adjust_stock', 'destroy', 'export_excel', 'low_stock_export_excel', 'out_of_stock_export_excel', 'history']:
             return [IsOwnerOrManager()]
         return [IsAuthenticated()]
 

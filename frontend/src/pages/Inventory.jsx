@@ -380,7 +380,7 @@ const Inventory = () => {
                       <p className="font-semibold text-red-600">OUT OF STOCK</p>
                       <p className="text-xs text-gray-500">Min: {product.min_stock_level}</p>
                     </div>
-                    {user?.role === 'owner' && (
+                    {(user?.role === 'owner' || user?.role === 'manager') && (
                       <button
                         onClick={() => handleDeleteOutOfStock(product)}
                         className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-100 rounded-lg"
