@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 const Products = () => {
   const { user } = useAuth();
   const canAdjust = user?.role === 'owner' || user?.role === 'manager';
+  const isOwner = user?.role === 'owner';
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -599,10 +600,10 @@ const Products = () => {
                   </label>
                   <input
                     type="number"
-                    disabled={editingProduct !== null && !canAdjust}
+                    disabled={editingProduct !== null && !isOwner}
                     value={formData.cost_price}
                     onChange={(e) => setFormData({ ...formData, cost_price: e.target.value })}
-                    className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 ${editingProduct && !canAdjust ? 'bg-gray-100 cursor-not-allowed' : ''}`}
+                    className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 ${editingProduct && !isOwner ? 'bg-gray-100 cursor-not-allowed' : ''}`}
                     required
                     min="0"
                     step="0.01"
@@ -615,7 +616,7 @@ const Products = () => {
 
                   <input
                     type="number"
-                    disabled={editingProduct !== null && !canAdjust}
+                    disabled={editingProduct !== null && !isOwner}
                     value={formData.current_stock}
                     onChange={(e) =>
                       setFormData({
@@ -623,13 +624,13 @@ const Products = () => {
                         current_stock: e.target.value
                       })
                     }
-                    className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 ${editingProduct && !canAdjust ? 'bg-gray-100 cursor-not-allowed' : ''}`}
+                    className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 ${editingProduct && !isOwner ? 'bg-gray-100 cursor-not-allowed' : ''}`}
                     required
                     min="0"
                     step="0.01"
                   />
 
-                  {editingProduct && !canAdjust && (
+                  {editingProduct && !isOwner && (
                     <p className="mt-1 text-xs text-gray-500">
                       Stock changes only through inwards and outwards.
                     </p>

@@ -159,14 +159,17 @@ class ProductSerializer(serializers.ModelSerializer):
 
     # Shown disabled in the edit form; the API enforces the same restriction
     LOCKED_ON_UPDATE = ('name', 'sku', 'unit', 'cost_price', 'gst_rate', 'current_stock')
-    # Owners/managers may silently correct these directly (no stock movement/history recorded)
-    MANAGER_EDITABLE = ('unit', 'cost_price', 'gst_rate', 'current_stock')
+    # Managers may silently correct these directly (no stock movement/history recorded)
+    MANAGER_EDITABLE = ('unit', 'gst_rate')
+    # Owners may additionally correct cost price and current stock directly
+    OWNER_EDITABLE = MANAGER_EDITABLE + ('cost_price', 'current_stock')
 
     def update(self, instance, validated_data):
         request = self.context.get('request')
-        can_adjust = getattr(getattr(request, 'user', None), 'role', None) in ('owner', 'manager')
+        role = getattr(getattr(request, 'user', None), 'role', None)
+        editable = self.OWNER_EDITABLE if role == 'owner' else self.MANAGER_EDITABLE if role == 'manager' else ()
         for field in self.LOCKED_ON_UPDATE:
-            if can_adjust and field in self.MANAGER_EDITABLE:
+            if field in editable:
                 continue
             incoming = validated_data.pop(field, None)
             if incoming is not None and incoming != getattr(instance, field):
