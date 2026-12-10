@@ -106,6 +106,8 @@ class Product(models.Model):
     current_stock = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     min_stock_level = models.DecimalField(max_digits=10, decimal_places=2, default=10)
     unit = models.CharField(max_length=10, choices=UNIT_CHOICES, default='pcs')
+    # Where the item is kept (rack/shelf/bin); collected on the first inward if not set yet
+    location = models.CharField(max_length=100, null=True, blank=True)
 
     # Tax
     gst_rate = models.DecimalField(max_digits=5, decimal_places=2, default=18.00)

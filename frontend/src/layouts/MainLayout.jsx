@@ -103,7 +103,7 @@ const MainLayout = () => {
                   className="w-full h-full object-contain"
                 />              
               </div>
-             <div className={collapsed ? 'lg:hidden' : ''}>
+              <div className={collapsed ? 'lg:hidden' : ''}>
                 <h1 className="text-black font-bold text-lg">IMS</h1>
                 <p className="text-gray-800 text-xs capitalize">{user?.role} Dashboard</p>
               </div>

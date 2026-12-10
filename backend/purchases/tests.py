@@ -20,7 +20,7 @@ class InwardTests(APITestCase):
         )
         self.tools = Category.objects.create(name='TOOLS')
         self.metal = Category.objects.create(name='METAL')
-        self.tap = Product.objects.create(name='THREAD TAP HSS 6MM', category=self.tools, cost_price=Decimal('1087.00'), unit='pack', gst_rate=18, hsn_code='8207', current_stock=1, wastage_percent=Decimal('5'))
+        self.tap = Product.objects.create(name='THREAD TAP HSS 6MM', category=self.tools, cost_price=Decimal('1087.00'), unit='pack', gst_rate=18, hsn_code='8207', current_stock=1, wastage_percent=Decimal('5'), location='Rack A-1')
 
     def payload(self, items, number='AM/25-27/317', **extra):
         return {
@@ -85,24 +85,25 @@ class InwardTests(APITestCase):
 
     def test_new_product_created_and_stocked(self):
         res = self.post(self.payload([{
-            'new_product': {'name': 'Vice  Bench 6"', 'unit': 'PCS', 'hsn_code': '8205', 'gst_rate': '18', 'wastage_percent': '5', 'category': self.tools.id},
+            'new_product': {'name': 'Vice  Bench 6"', 'unit': 'PCS', 'hsn_code': '8205', 'gst_rate': '18', 'wastage_percent': '5', 'location': 'Shelf B-2', 'category': self.tools.id},
             'quantity': '1', 'unit_price': '9200',
         }]))
         self.assertEqual(res.status_code, 201, res.data)
         product = Product.objects.get(name='Vice Bench 6"')
         self.assertEqual((product.current_stock, product.cost_price, product.unit), (Decimal('1'), Decimal('9200'), 'pcs'))
         self.assertEqual(product.category, self.tools)
+        self.assertEqual(product.location, 'Shelf B-2')
 
     def test_new_product_requires_category(self):
         res = self.post(self.payload([{
-            'new_product': {'name': 'Vice Bench 6"', 'unit': 'pcs', 'gst_rate': '18', 'wastage_percent': '0'},
+            'new_product': {'name': 'Vice Bench 6"', 'unit': 'pcs', 'gst_rate': '18', 'wastage_percent': '0', 'location': 'Shelf B-2'},
             'quantity': '1', 'unit_price': '9200',
         }]))
         self.assertEqual(res.status_code, 400)
         self.assertFalse(Product.objects.filter(name='Vice Bench 6"').exists())
 
     def test_uncategorised_product_requires_category_which_is_saved(self):
-        bare = Product.objects.create(name='Hand File 12"', cost_price=Decimal('484'), unit='pcs', gst_rate=18, wastage_percent=Decimal('2'))
+        bare = Product.objects.create(name='Hand File 12"', cost_price=Decimal('484'), unit='pcs', gst_rate=18, wastage_percent=Decimal('2'), location='Drawer 2')
         item = {'product_id': bare.id, 'quantity': '5', 'unit_price': '484'}
         res = self.post(self.payload([item]))
         self.assertEqual(res.status_code, 400)
@@ -114,6 +115,28 @@ class InwardTests(APITestCase):
         self.assertEqual(bare.category, self.metal)
         self.assertEqual(res.data['items'][0]['category_name'], 'METAL')
 
+    def test_unlocated_product_requires_location_which_is_saved(self):
+        unlocated = Product.objects.create(name='Cotter Pin', category=self.metal, cost_price=Decimal('20'), unit='pcs', gst_rate=18, wastage_percent=Decimal('0'))
+        item = {'product_id': unlocated.id, 'quantity': '10', 'unit_price': '20'}
+        res = self.post(self.payload([item]))
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('location', str(res.data))
+
+        res = self.post(self.payload([{**item, 'location': 'Bin D-4'}]))
+        self.assertEqual(res.status_code, 201, res.data)
+        unlocated.refresh_from_db()
+        self.assertEqual(unlocated.location, 'Bin D-4')
+
+        # Later inwards no longer need the field
+        res = self.post(self.payload([item], number='AM/25-27/318'))
+        self.assertEqual(res.status_code, 201, res.data)
+
+    def test_existing_location_is_never_changed(self):
+        res = self.post(self.payload([{'product_id': self.tap.id, 'quantity': '1', 'unit_price': '1087', 'location': 'Somewhere Else'}]))
+        self.assertEqual(res.status_code, 201, res.data)
+        self.tap.refresh_from_db()
+        self.assertEqual(self.tap.location, 'Rack A-1')
+
     def test_existing_category_is_never_changed(self):
         res = self.post(self.payload([{'product_id': self.tap.id, 'quantity': '1', 'unit_price': '1087', 'category_id': self.metal.id}]))
         self.assertEqual(res.status_code, 201, res.data)
@@ -122,7 +145,7 @@ class InwardTests(APITestCase):
 
     def test_new_product_with_existing_name_rejected(self):
         res = self.post(self.payload([{
-            'new_product': {'name': 'thread tap hss 6mm', 'unit': 'pcs', 'gst_rate': '18', 'wastage_percent': '0', 'category': self.tools.id},
+            'new_product': {'name': 'thread tap hss 6mm', 'unit': 'pcs', 'gst_rate': '18', 'wastage_percent': '0', 'location': 'Rack A-1', 'category': self.tools.id},
             'quantity': '1', 'unit_price': '10',
         }]))
         self.assertEqual(res.status_code, 400)
@@ -131,7 +154,7 @@ class InwardTests(APITestCase):
     def test_totals_match_paper_invoice(self):
         res = self.post(self.payload([
             {'product_id': self.tap.id, 'quantity': '2', 'unit_price': '1087'},
-            {'new_product': {'name': 'Tool Bit Blank', 'unit': 'pcs', 'gst_rate': '18', 'wastage_percent': '0', 'category': self.tools.id}, 'quantity': '2', 'unit_price': '3788'},
+            {'new_product': {'name': 'Tool Bit Blank', 'unit': 'pcs', 'gst_rate': '18', 'wastage_percent': '0', 'location': 'Rack C-1', 'category': self.tools.id}, 'quantity': '2', 'unit_price': '3788'},
         ], round_off='0.10'))
         self.assertEqual(res.status_code, 201, res.data)
         # 2174 + 7576 = 9750; GST 18% = 1755; total = 11505.10

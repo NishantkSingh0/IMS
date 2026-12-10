@@ -23,7 +23,7 @@ class StockHistoryTests(APITestCase):
         )
         self.department = Department.objects.create(name='Fabrication', code='FAB')
         self.tools = Category.objects.create(name='TOOLS')
-        self.tap = Product.objects.create(name='THREAD TAP', category=self.tools, cost_price=Decimal('100.00'), unit='pcs', current_stock=0, wastage_percent=Decimal('10'))
+        self.tap = Product.objects.create(name='THREAD TAP', category=self.tools, cost_price=Decimal('100.00'), unit='pcs', current_stock=0, wastage_percent=Decimal('10'), location='Rack A-1')
         self.idle = Product.objects.create(name='IDLE ITEM', category=self.tools, cost_price=Decimal('10.00'), unit='pcs', current_stock=3, wastage_percent=Decimal('0'))
 
     def inward(self, quantity, number='INV-1'):
@@ -106,7 +106,7 @@ class StockHistoryTests(APITestCase):
         self.assertEqual(df['Last_Updated'][0], timezone.localdate().strftime('%d-%m-%Y'))
 
     def test_wastage_required_once_and_outward_uplifts_rate_without_gst(self):
-        loose = Product.objects.create(name='LOOSE SCREW', category=self.tools, cost_price=Decimal('100.00'), unit='pcs', current_stock=0)
+        loose = Product.objects.create(name='LOOSE SCREW', category=self.tools, cost_price=Decimal('100.00'), unit='pcs', current_stock=0, location='Bin 3')
 
         # First inward must carry the wastage %; it is saved on the product (0 is valid too)
         res = self.client.post('/api/purchases/inwards/', {

@@ -66,6 +66,7 @@ def _resolve_stock_product(selected, unit_price, tax_rate, locked):
         gst_rate=tax_rate,
         hsn_code=base.hsn_code,
         wastage_percent=base.wastage_percent,
+        location=base.location,
     )
     locked[variant.pk] = variant
     return variant, True
@@ -82,6 +83,17 @@ def _fill_missing_category(selected, category, locked):
             product.save(update_fields=['category', 'updated_at'])
 
 
+def _fill_missing_location(selected, location, locked):
+    """Save the entered location on a product (and its original) that has none yet. Existing locations are never changed."""
+    if not location:
+        return
+    base = locked.get(selected.parent_product_id)
+    for product in filter(None, [selected, base]):
+        if not product.location:
+            product.location = location
+            product.save(update_fields=['location', 'updated_at'])
+
+
 def _create_new_product(data, unit_price):
     return Product.objects.create(
         name=data['name'],
@@ -90,6 +102,7 @@ def _create_new_product(data, unit_price):
         hsn_code=data.get('hsn_code', ''),
         gst_rate=data['gst_rate'],
         wastage_percent=data['wastage_percent'],
+        location=data['location'],
         cost_price=unit_price,
         current_stock=0,
     )
@@ -114,6 +127,8 @@ def create_purchase_invoice(user, data):
         if item.get('product'):
             selected = locked[item['product'].pk]
             _fill_missing_category(selected, item.get('category'), locked)
+            # Same one-time capture for the storage location
+            _fill_missing_location(selected, item.get('location'), locked)
             # First inward of this product: capture its wastage % once (saved to the product)
             if selected.wastage_percent is None and item.get('wastage_percent') is not None:
                 selected.wastage_percent = item['wastage_percent']
@@ -164,9 +179,13 @@ def create_purchase_invoice(user, data):
                 created_by=user,
             )
     except IntegrityError:
-        raise serializers.ValidationError({
-            'supplier_invoice_number': ['This invoice number is already recorded for this vendor.']
-        })
+        # Only report a duplicate when the unique invoice constraint actually fired;
+        # let any other integrity problem surface instead of being masked
+        if find_duplicate_invoice(supplier.pk, data['supplier_invoice_number']):
+            raise serializers.ValidationError({
+                'supplier_invoice_number': ['This invoice number is already recorded for this vendor.']
+            })
+        raise
 
     reference = f"{purchase.inward_number} | {purchase.supplier_invoice_number}"[:100]
     for line in lines:

@@ -32,6 +32,7 @@ const Products = () => {
     min_stock_level: '10',
     gst_rate: '18',
     wastage_percent: '0',
+    location: '',
     unit: 'pcs',
     description: '',
   });
@@ -137,6 +138,7 @@ const Products = () => {
         ...formData,
         gst_rate: parseFloat(formData.gst_rate) || 18,
         wastage_percent: formData.wastage_percent === '' ? null : parseFloat(formData.wastage_percent),
+        location: formData.location.trim(),
       };
 
       if (editingProduct) {
@@ -167,6 +169,7 @@ const Products = () => {
       min_stock_level: product.min_stock_level,
       gst_rate: String(product.gst_rate || 18),
       wastage_percent: product.wastage_percent === null || product.wastage_percent === undefined ? '' : String(product.wastage_percent),
+      location: product.location || '',
       unit: product.unit,
       description: product.description || '',
     });
@@ -208,6 +211,7 @@ const Products = () => {
       min_stock_level: '10',
       gst_rate: '18',
       wastage_percent: '0',
+      location: '',
       unit: 'pcs',
       description: '',
     });
@@ -379,6 +383,9 @@ const Products = () => {
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Category
                   </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Location
+                  </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Cost Price
                   </th>
@@ -412,6 +419,9 @@ const Products = () => {
                     <td className="px-6 py-4 text-sm text-gray-500">{product.sku}</td>
                     <td className="px-6 py-4 text-sm text-gray-500">
                       {product.category_name || '-'}
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-500">
+                      {product.location || '-'}
                     </td>
                     <td className="px-6 py-4 text-right text-sm font-medium text-gray-900">
                       {formatCurrency(product.cost_price)}
@@ -680,7 +690,20 @@ const Products = () => {
                     step="0.01"
                   />
                 </div>
-                <div></div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Location
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.location}
+                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                    placeholder="e.g. Rack A-3 / Shelf 2"
+                    title="Used to locate the item when issuing to departments"
+                    maxLength={100}
+                  />
+                </div>
                 <div className="col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Description

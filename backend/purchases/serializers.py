@@ -63,6 +63,8 @@ class NewProductSerializer(serializers.Serializer):
     gst_rate = serializers.DecimalField(max_digits=5, decimal_places=2, min_value=Decimal('0'), max_value=Decimal('100'))
     # Required for every new product (it is saved to the product for outward pricing)
     wastage_percent = serializers.DecimalField(max_digits=5, decimal_places=2, min_value=Decimal('0'), max_value=Decimal('100'))
+    # Required for every new product (saved so the item can be located when issuing)
+    location = serializers.CharField(max_length=100)
     category = serializers.PrimaryKeyRelatedField(
         queryset=Category.objects.filter(is_active=True),
         error_messages={'required': 'Select a category for the new product.', 'null': 'Select a category for the new product.'},
@@ -93,6 +95,8 @@ class PurchaseItemCreateSerializer(serializers.Serializer):
     )
     # Only used for an existing product that has no wastage % yet; it is saved to the product
     wastage_percent = serializers.DecimalField(max_digits=5, decimal_places=2, min_value=Decimal('0'), max_value=Decimal('100'), required=False)
+    # Only used for an existing product that has no location yet; it is saved to the product
+    location = serializers.CharField(max_length=100, required=False)
 
     def validate(self, data):
         product = data.get('product')
@@ -103,6 +107,8 @@ class PurchaseItemCreateSerializer(serializers.Serializer):
                 raise serializers.ValidationError({'category_id': [f'Select a category for "{product.name}".']})
             if product.wastage_percent is None and data.get('wastage_percent') is None:
                 raise serializers.ValidationError({'wastage_percent': [f'Set the wastage % for "{product.name}".']})
+            if not product.location and not data.get('location'):
+                raise serializers.ValidationError({'location': [f'Set the location for "{product.name}".']})
         return data
 
 

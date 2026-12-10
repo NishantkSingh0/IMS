@@ -146,7 +146,7 @@ class ProductSerializer(serializers.ModelSerializer):
             'id', 'sku', 'name', 'tally_name', 'description',
             'category', 'category_name',
             'cost_price', 'wastage_percent',
-            'current_stock', 'min_stock_level', 'unit',
+            'current_stock', 'min_stock_level', 'unit', 'location',
             'gst_rate', 'hsn_code', 'parent_product',
             'is_low_stock', 'stock_value', 'last_movement_at',
             'created_at', 'updated_at'
@@ -221,7 +221,7 @@ class ProductListSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'sku', 'name', 'tally_name', 'category', 'category_name',
             'cost_price', 'wastage_percent', 'current_stock', 'min_stock_level', 'unit', 'gst_rate', 'hsn_code',
-            'parent_product', 'is_low_stock', 'last_movement_at'
+            'location', 'parent_product', 'is_low_stock', 'last_movement_at'
         ]
 
 

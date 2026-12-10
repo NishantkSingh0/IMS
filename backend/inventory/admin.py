@@ -26,9 +26,9 @@ class DepartmentAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ('name', 'sku', 'tally_name', 'category', 'cost_price', 'current_stock', 'is_low_stock')
+    list_display = ('name', 'sku', 'tally_name', 'category', 'location', 'cost_price', 'current_stock', 'is_low_stock')
     list_filter = ('category', 'unit')
-    search_fields = ('name', 'tally_name', 'sku', 'description')
+    search_fields = ('name', 'tally_name', 'sku', 'description', 'location')
     readonly_fields = ('sku', 'created_at', 'updated_at')
 
 

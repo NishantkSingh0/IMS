@@ -238,7 +238,7 @@ class ProductViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_fields = ['category', 'unit']
-    search_fields = ['name', 'tally_name', 'sku', 'description']
+    search_fields = ['name', 'tally_name', 'sku', 'description', 'location']
     ordering_fields = ['name', 'current_stock', 'created_at', 'last_movement_at']
     ordering = ['name']
 
@@ -332,6 +332,7 @@ class ProductViewSet(viewsets.ModelViewSet):
                 'Product_Name': product.name,
                 'Tally_Name': product.tally_name or '',
                 'Category': product.category.name if product.category else '',
+                'Location': product.location or '',
                 'Cost_Price': float(product.cost_price) if product.cost_price else 0,
                 'Current_Stock': product.current_stock,
                 'Unit': product.unit,
@@ -385,6 +386,7 @@ class ProductViewSet(viewsets.ModelViewSet):
                 'Product_Name': product.name,
                 'Tally_Name': product.tally_name or '',
                 'Category': product.category.name if product.category else '',
+                'Location': product.location or '',
                 'Cost_Price': float(product.cost_price) if product.cost_price else 0,
                 'Current_Stock': product.current_stock,
                 'Unit': product.unit,
@@ -520,6 +522,7 @@ class ProductViewSet(viewsets.ModelViewSet):
                 'Product_Name': product.name,
                 'Tally_Name': product.tally_name or '',
                 'Category': product.category.name if product.category else '',
+                'Location': product.location or '',
                 'Cost_Price': float(product.cost_price) if product.cost_price else 0,
                 'Current_Stock': product.current_stock,
                 'Unit': product.unit,

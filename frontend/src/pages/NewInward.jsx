@@ -12,11 +12,14 @@ import { calculateTotals, firstErrorMessage, formatCurrency, lineAmount } from '
 
 let rowKey = 0;
 const emptyRow = () => ({
-  key: ++rowKey, query: '', product: null, newProduct: null, category_id: '', quantity: '', unit_price: '', tax_rate: '', wastage_percent: '',
+  key: ++rowKey, query: '', product: null, newProduct: null, category_id: '', quantity: '', unit_price: '', tax_rate: '', wastage_percent: '', location: '',
 });
 
 // First inward of a product asks its wastage % once; it is then saved to the product
 const needsWastage = (row) => Boolean(row.product && row.product.wastage_percent === null);
+
+// Same one-time ask for the storage location, when the product has none yet
+const needsLocation = (row) => Boolean(row.product && !row.product.location);
 
 // Existing product without a category: the user must pick one (it is saved to the product)
 const needsCategory = (row) => Boolean(row.product && !row.product.category);
@@ -134,6 +137,7 @@ const NewInward = ({ onClose, onCreated }) => {
       if (!row.product && !row.newProduct) return `Item ${i + 1}: select a product from the suggestions`;
       if (needsCategory(row) && !row.category_id) return `Item ${i + 1}: select a category`;
       if (needsWastage(row) && (row.wastage_percent === '' || parseFloat(row.wastage_percent) < 0 || parseFloat(row.wastage_percent) > 100)) return `Item ${i + 1}: set the wastage %`;
+      if (needsLocation(row) && !row.location.trim()) return `Item ${i + 1}: enter the location`;
       if (row.newProduct && !row.newProduct.category) return `Item ${i + 1}: select a category`;
       if (!(parseFloat(row.quantity) > 0)) return `Item ${i + 1}: enter a quantity`;
       if (!(parseFloat(row.unit_price) > 0)) return `Item ${i + 1}: enter the rate`;
@@ -170,6 +174,7 @@ const NewInward = ({ onClose, onCreated }) => {
           ...(row.product ? { product_id: row.product.id } : { new_product: row.newProduct }),
           ...(needsCategory(row) ? { category_id: Number(row.category_id) } : {}),
           ...(needsWastage(row) ? { wastage_percent: row.wastage_percent } : {}),
+          ...(needsLocation(row) ? { location: row.location.trim() } : {}),
           quantity: row.quantity,
           unit_price: row.unit_price,
           tax_rate: row.tax_rate,
@@ -288,13 +293,14 @@ const NewInward = ({ onClose, onCreated }) => {
           <div className="bg-white rounded-xl shadow-sm p-5 space-y-4">
             <h2 className="font-semibold text-gray-900">Items</h2>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[66rem]">
+              <table className="w-full min-w-[74rem]">
                 <thead>
                   <tr className="text-left text-xs font-medium text-gray-500 uppercase border-b">
                     <th className="pb-2 w-10">#</th>
                     <th className="pb-2">Item Name</th>
                     <th className="pb-2 w-44">Category</th>
                     <th className="pb-2 w-24">Wastage %</th>
+                    <th className="pb-2 w-32">Location</th>
                     <th className="pb-2 w-28">Qty</th>
                     <th className="pb-2 w-16">Unit</th>
                     <th className="pb-2 w-32">Rate</th>
@@ -322,6 +328,7 @@ const NewInward = ({ onClose, onCreated }) => {
                                   <p className="text-xs text-gray-500">
                                     {product.sku} · {product.unit}
                                     {` · ${product.category_name || 'No category'}`}
+                                    {product.location ? ` · ${product.location}` : ''}
                                   </p>
                                 </div>
                                 <div className="text-right flex-shrink-0">
@@ -387,6 +394,23 @@ const NewInward = ({ onClose, onCreated }) => {
                               {row.product?.wastage_percent !== null && row.product?.wastage_percent !== undefined
                                 ? `${row.product.wastage_percent}%`
                                 : row.newProduct ? `${row.newProduct.wastage_percent}%` : '-'}
+                            </p>
+                          )}
+                        </td>
+                        <td className="py-3 pr-3">
+                          {needsLocation(row) ? (
+                            <input
+                              type="text"
+                              required
+                              maxLength={100}
+                              placeholder="e.g. Rack A-3"
+                              value={row.location}
+                              onChange={(e) => updateRow(row.key, { location: e.target.value })}
+                              className={`${inputClass} ${row.location.trim() === '' ? 'border-orange-400' : ''}`}
+                            />
+                          ) : (
+                            <p className="text-sm text-gray-600 pt-2">
+                              {row.product?.location || row.newProduct?.location || '-'}
                             </p>
                           )}
                         </td>

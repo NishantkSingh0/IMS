@@ -10,6 +10,7 @@ import {
   FiBriefcase,
   FiPercent,
   FiFolder,
+  FiMapPin,
 } from 'react-icons/fi';
 
 const Billing = () => {
@@ -411,7 +412,18 @@ const Billing = () => {
                   >
                     <div className="text-left">
                       <p className="font-medium text-gray-900">{product.name}</p>
-                      <p className="text-sm text-gray-500">SKU: {product.sku}</p>
+
+                      <div className="flex items-center gap-3 text-sm text-gray-500">
+                        <span>SKU: {product.sku}</span>
+
+                        {product.location && (
+                          <span className="flex items-center gap-1 text-gray-600">
+                            <FiMapPin className="w-3.5 h-3.5" />
+                            {product.location}
+                          </span>
+                        )}
+                      </div>
+
                       {product.category_name === 'CONSUMABLE' && (
                         <span className="inline-block mt-1 px-2 py-0.5 text-xs font-medium text-green-700 bg-green-100 rounded-full">
                           Consumable
@@ -461,12 +473,24 @@ const Billing = () => {
                   <tr key={item.product.id}>
                     <td className="py-3">
                       <p className="font-medium text-gray-900">{item.product.name}</p>
-                      <p className="text-sm text-gray-500">{item.product.sku}</p>
+
+                      <div className="flex items-center gap-3 text-sm text-gray-500">
+                        <span>{item.product.sku}</span>
+
+                        {item.product.location && (
+                          <span className="flex items-center gap-1 text-xs text-gray-500">
+                            <FiMapPin className="w-3 h-3" />
+                            {item.product.location}
+                          </span>
+                        )}
+                      </div>
+
                       {item.product.category_name === 'CONSUMABLE' && (
                         <span className="inline-block mt-1 px-2 py-0.5 text-xs font-medium text-green-700 bg-green-100 rounded-full">
                           Consumable
                         </span>
                       )}
+
                       {parseFloat(item.product.wastage_percent) > 0 && (
                         <p className="text-xs text-orange-600">
                           incl. wastage +{formatCurrency(effectiveRate(item.product) - item.product.cost_price)}/unit ({item.product.wastage_percent}%)

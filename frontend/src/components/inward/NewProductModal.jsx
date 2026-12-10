@@ -5,13 +5,14 @@ import CategorySelect from './CategorySelect';
 
 /** Collects details for a product that does not exist yet; it is created when the inward is submitted. */
 const NewProductModal = ({ initialName, categories, onClose, onSave }) => {
-  const [form, setForm] = useState({ name: initialName || '', category: '', unit: 'pcs', gst_rate: '18', wastage_percent: '0' });
+  const [form, setForm] = useState({ name: initialName || '', category: '', unit: 'pcs', gst_rate: '18', wastage_percent: '0', location: '' });
 
   const handleSubmit = (e) => {
     e.preventDefault();
     onSave({
       ...form,
       name: form.name.trim().replace(/\s+/g, ' '),
+      location: form.location.trim(),
       category: Number(form.category),
     });
   };
@@ -89,6 +90,19 @@ const NewProductModal = ({ initialName, categories, onClose, onSave }) => {
                 className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
               />
             </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Location *</label>
+            <input
+              type="text"
+              required
+              maxLength={100}
+              value={form.location}
+              onChange={(e) => setForm({ ...form, location: e.target.value })}
+              placeholder="Where it is kept, e.g. Rack A-3 / Shelf 2"
+              title="Used to locate the item when issuing to departments"
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+            />
           </div>
         </div>
         <div className="p-4 border-t flex justify-end gap-3">
