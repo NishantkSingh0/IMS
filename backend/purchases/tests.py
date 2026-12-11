@@ -115,21 +115,18 @@ class InwardTests(APITestCase):
         self.assertEqual(bare.category, self.metal)
         self.assertEqual(res.data['items'][0]['category_name'], 'METAL')
 
-    def test_unlocated_product_requires_location_which_is_saved(self):
+    def test_unlocated_product_location_is_optional_and_saved_when_given(self):
         unlocated = Product.objects.create(name='Cotter Pin', category=self.metal, cost_price=Decimal('20'), unit='pcs', gst_rate=18, wastage_percent=Decimal('0'))
         item = {'product_id': unlocated.id, 'quantity': '10', 'unit_price': '20'}
         res = self.post(self.payload([item]))
-        self.assertEqual(res.status_code, 400)
-        self.assertIn('location', str(res.data))
+        self.assertEqual(res.status_code, 201, res.data)
+        unlocated.refresh_from_db()
+        self.assertFalse(unlocated.location)
 
-        res = self.post(self.payload([{**item, 'location': 'Bin D-4'}]))
+        res = self.post(self.payload([{**item, 'location': 'Bin D-4'}], number='AM/25-27/318'))
         self.assertEqual(res.status_code, 201, res.data)
         unlocated.refresh_from_db()
         self.assertEqual(unlocated.location, 'Bin D-4')
-
-        # Later inwards no longer need the field
-        res = self.post(self.payload([item], number='AM/25-27/318'))
-        self.assertEqual(res.status_code, 201, res.data)
 
     def test_existing_location_is_never_changed(self):
         res = self.post(self.payload([{'product_id': self.tap.id, 'quantity': '1', 'unit_price': '1087', 'location': 'Somewhere Else'}]))

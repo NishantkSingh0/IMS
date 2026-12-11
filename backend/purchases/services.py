@@ -102,7 +102,7 @@ def _create_new_product(data, unit_price):
         hsn_code=data.get('hsn_code', ''),
         gst_rate=data['gst_rate'],
         wastage_percent=data['wastage_percent'],
-        location=data['location'],
+        location=data.get('location', ''),
         cost_price=unit_price,
         current_stock=0,
     )

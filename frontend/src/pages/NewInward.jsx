@@ -137,7 +137,6 @@ const NewInward = ({ onClose, onCreated }) => {
       if (!row.product && !row.newProduct) return `Item ${i + 1}: select a product from the suggestions`;
       if (needsCategory(row) && !row.category_id) return `Item ${i + 1}: select a category`;
       if (needsWastage(row) && (row.wastage_percent === '' || parseFloat(row.wastage_percent) < 0 || parseFloat(row.wastage_percent) > 100)) return `Item ${i + 1}: set the wastage %`;
-      if (needsLocation(row) && !row.location.trim()) return `Item ${i + 1}: enter the location`;
       if (row.newProduct && !row.newProduct.category) return `Item ${i + 1}: select a category`;
       if (!(parseFloat(row.quantity) > 0)) return `Item ${i + 1}: enter a quantity`;
       if (!(parseFloat(row.unit_price) > 0)) return `Item ${i + 1}: enter the rate`;
@@ -174,7 +173,7 @@ const NewInward = ({ onClose, onCreated }) => {
           ...(row.product ? { product_id: row.product.id } : { new_product: row.newProduct }),
           ...(needsCategory(row) ? { category_id: Number(row.category_id) } : {}),
           ...(needsWastage(row) ? { wastage_percent: row.wastage_percent } : {}),
-          ...(needsLocation(row) ? { location: row.location.trim() } : {}),
+          ...(needsLocation(row) && row.location.trim() ? { location: row.location.trim() } : {}),
           quantity: row.quantity,
           unit_price: row.unit_price,
           tax_rate: row.tax_rate,
@@ -401,12 +400,11 @@ const NewInward = ({ onClose, onCreated }) => {
                           {needsLocation(row) ? (
                             <input
                               type="text"
-                              required
                               maxLength={100}
-                              placeholder="e.g. Rack A-3"
+                              placeholder="Optional, e.g. Rack A-3"
                               value={row.location}
                               onChange={(e) => updateRow(row.key, { location: e.target.value })}
-                              className={`${inputClass} ${row.location.trim() === '' ? 'border-orange-400' : ''}`}
+                              className={inputClass}
                             />
                           ) : (
                             <p className="text-sm text-gray-600 pt-2">

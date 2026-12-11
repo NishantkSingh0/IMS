@@ -92,10 +92,9 @@ const NewProductModal = ({ initialName, categories, onClose, onSave }) => {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Location *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
             <input
               type="text"
-              required
               maxLength={100}
               value={form.location}
               onChange={(e) => setForm({ ...form, location: e.target.value })}
