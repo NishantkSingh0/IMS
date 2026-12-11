@@ -181,7 +181,7 @@ const DashboardMock = () => {
             <div
               key={item}
               className={`text-[10px] font-medium rounded-md px-2 py-1.5 ${
-                i === 0 ? 'bg-indigo-950 text-white' : 'text-slate-500'
+                i === 0 ? 'bg-black text-white' : 'text-slate-500'
               }`}
             >
               {item}
@@ -193,7 +193,7 @@ const DashboardMock = () => {
           <div className="grid grid-cols-3 gap-3 mb-4">
             {[
               { label: 'Issued value', val: '₹4.2L', tone: 'text-emerald-600' },
-              { label: 'Total slips', val: '128', tone: 'text-indigo-950' },
+              { label: 'Total slips', val: '128', tone: 'text-black' },
               { label: 'Low stock', val: '7', tone: 'text-amber-600' },
             ].map((s) => (
               <div key={s.label} className="rounded-lg border border-slate-100 bg-slate-50/70 p-3">
@@ -210,7 +210,7 @@ const DashboardMock = () => {
               {bars.map((h, i) => (
                 <div
                   key={i}
-                  className="mock-bar flex-1 rounded-sm bg-indigo-950/85"
+                  className="mock-bar flex-1 rounded-sm bg-black/85"
                   style={{ height: `${h}%`, animationDelay: `${0.5 + i * 0.05}s` }}
                 />
               ))}
@@ -293,7 +293,7 @@ const Login = () => {
         <AnimStyles />
 
         {/* Left, branding panel */}
-        <div className="hidden lg:flex lg:w-[46%] relative overflow-hidden bg-indigo-950 text-white">
+        <div className="hidden lg:flex lg:w-[46%] relative overflow-hidden bg-black text-white">
           {/* subtle grid bg */}
           <div
             className="absolute inset-0 opacity-[0.06]"
@@ -425,8 +425,8 @@ const Login = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-2 py-3.5 bg-indigo-950 text-white text-sm font-bold rounded-xl
-                           hover:bg-indigo-900 active:scale-[0.98] transition-all
+                className="w-full mt-2 py-3.5 bg-black text-white text-sm font-bold rounded-xl
+                           hover:bg-gray-800 active:scale-[0.98] transition-all
                            disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {loading ? (
@@ -472,7 +472,7 @@ const Login = () => {
           </div>
           <button
             onClick={() => setShowLoginForm(true)}
-            className="px-5 py-2 bg-indigo-950 text-white text-sm font-semibold rounded-lg hover:bg-indigo-900 active:scale-95 transition-all"
+            className="px-5 py-2 bg-black text-white text-sm font-semibold rounded-lg hover:bg-gray-800 active:scale-95 transition-all"
           >
             Sign in
           </button>
@@ -514,7 +514,7 @@ const Login = () => {
             {/* Headline */}
             <h1 className="hero-anim-2 text-[clamp(2.4rem,5vw,4rem)] font-extrabold tracking-tight leading-[1.05] text-slate-900">
               Inventory, billing &amp; staff,{' '}
-              <span className="text-indigo-950">managed in one place.</span>
+              <span className="text-black">managed in one place.</span>
             </h1>
 
             {/* Sub */}
@@ -528,8 +528,8 @@ const Login = () => {
             <div className="hero-anim-4 mt-9 flex flex-col sm:flex-row gap-3">
               <button
                 onClick={() => setShowLoginForm(true)}
-                className="group inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-indigo-950 text-white text-sm font-bold
-                           rounded-xl hover:bg-indigo-900 active:scale-[0.97] transition-all shadow-lg shadow-indigo-950/20"
+                className="group inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-black text-white text-sm font-bold
+                           rounded-xl hover:bg-indigo-900 active:scale-[0.97] transition-all shadow-lg shadow-black/20"
               >
                 Sign in to dashboard
                 <FiArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
@@ -605,9 +605,9 @@ const Login = () => {
                   className={`hp-el hp-s${(i % 3) + 1} group rounded-2xl border border-slate-200 bg-white p-7
                               hover:border-indigo-200 hover:shadow-lg hover:shadow-slate-900/[0.05] transition-all`}
                 >
-                  <div className="w-11 h-11 rounded-xl bg-indigo-950/[0.06] flex items-center justify-center mb-5
-                                  group-hover:bg-indigo-950 transition-colors">
-                    <Icon className="w-5 h-5 text-indigo-950 group-hover:text-white transition-colors" />
+                  <div className="w-11 h-11 rounded-xl bg-black/[0.06] flex items-center justify-center mb-5
+                                  group-hover:bg-black transition-colors">
+                    <Icon className="w-5 h-5 text-black group-hover:text-white transition-colors" />
                   </div>
                   <h3 className="text-lg font-bold text-slate-900 mb-2">{mod.name}</h3>
                   <p className="text-slate-500 text-sm leading-relaxed">{mod.desc}</p>
@@ -640,8 +640,8 @@ const Login = () => {
                   <span className="absolute top-6 right-7 text-4xl font-extrabold text-slate-100 select-none">
                     {step.n}
                   </span>
-                  <div className="w-11 h-11 rounded-xl bg-indigo-950/[0.06] flex items-center justify-center mb-5">
-                    <Icon className="w-5 h-5 text-indigo-950" />
+                  <div className="w-11 h-11 rounded-xl bg-black/[0.06] flex items-center justify-center mb-5">
+                    <Icon className="w-5 h-5 text-black" />
                   </div>
                   <h3 className="text-lg font-bold text-slate-900 mb-2">{step.title}</h3>
                   <p className="text-slate-500 text-sm leading-relaxed">{step.desc}</p>
@@ -671,8 +671,8 @@ const Login = () => {
             <div className="hp-el hp-s4 group rounded-2xl border border-slate-200 bg-white p-8 lg:p-10
                             hover:border-indigo-200 hover:shadow-lg hover:shadow-slate-900/[0.05] transition-all">
               <div className="flex items-center gap-3 mb-1">
-                <div className="w-10 h-10 rounded-xl bg-indigo-950/[0.06] flex items-center justify-center">
-                  <FiBriefcase className="w-5 h-5 text-indigo-950" />
+                <div className="w-10 h-10 rounded-xl bg-black/[0.06] flex items-center justify-center">
+                  <FiBriefcase className="w-5 h-5 text-black" />
                 </div>
                 <h3 className="text-xl font-bold text-slate-900">Store Manager</h3>
               </div>
@@ -687,7 +687,7 @@ const Login = () => {
               </ul>
               <button
                 onClick={() => setShowLoginForm(true)}
-                className="mt-9 inline-flex items-center gap-2 text-sm font-semibold text-indigo-950 hover:text-indigo-700 transition-colors group/btn"
+                className="mt-9 inline-flex items-center gap-2 text-sm font-semibold text-black hover:text-indigo-700 transition-colors group/btn"
               >
                 Sign in as staff
                 <FiArrowRight className="w-4 h-4 group-hover/btn:translate-x-0.5 transition-transform" />
@@ -698,7 +698,7 @@ const Login = () => {
             <div className="hp-el hp-s5 group rounded-2xl border border-slate-200 bg-slate-50/60 p-8 lg:p-10
                             hover:border-indigo-200 hover:shadow-lg hover:shadow-slate-900/[0.05] transition-all">
               <div className="flex items-center gap-3 mb-1">
-                <div className="w-10 h-10 rounded-xl bg-indigo-950 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-black flex items-center justify-center">
                   <FiTrendingUp className="w-5 h-5 text-white" />
                 </div>
                 <h3 className="text-xl font-bold text-slate-900">Business Owner</h3>
@@ -707,14 +707,14 @@ const Login = () => {
               <ul className="space-y-3">
                 {OWNER_DUTIES.map((d) => (
                   <li key={d} className="flex items-start gap-3 text-slate-600 text-sm">
-                    <FiCheckCircle className="w-4 h-4 text-indigo-950 shrink-0 mt-0.5" />
+                    <FiCheckCircle className="w-4 h-4 text-black shrink-0 mt-0.5" />
                     {d}
                   </li>
                 ))}
               </ul>
               <button
                 onClick={() => setShowLoginForm(true)}
-                className="mt-9 inline-flex items-center gap-2 text-sm font-semibold text-indigo-950 hover:text-indigo-700 transition-colors group/btn"
+                className="mt-9 inline-flex items-center gap-2 text-sm font-semibold text-black hover:text-indigo-700 transition-colors group/btn"
               >
                 Sign in as owner
                 <FiArrowRight className="w-4 h-4 group-hover/btn:translate-x-0.5 transition-transform" />
@@ -743,8 +743,8 @@ const Login = () => {
                   className={`hp-el hp-s${i + 1} rounded-2xl border border-slate-200 bg-white p-7
                               hover:border-indigo-200 hover:shadow-lg hover:shadow-slate-900/[0.05] transition-all`}
                 >
-                  <div className="w-11 h-11 rounded-xl bg-indigo-950/[0.06] flex items-center justify-center mb-5">
-                    <Icon className="w-5 h-5 text-indigo-950" />
+                  <div className="w-11 h-11 rounded-xl bg-black/[0.06] flex items-center justify-center mb-5">
+                    <Icon className="w-5 h-5 text-black" />
                   </div>
                   <h3 className="font-bold text-slate-900 mb-2">{p.title}</h3>
                   <p className="text-slate-500 text-sm leading-relaxed">{p.desc}</p>
@@ -756,7 +756,7 @@ const Login = () => {
       </section>
 
       {/* ── 7. FINAL CTA ── */}
-      <section ref={addRef} className="bg-indigo-950 text-white">
+      <section ref={addRef} className="bg-black text-white">
         <div className="max-w-7xl mx-auto px-6 sm:px-10 py-20 lg:py-24">
           <div className="hp-el hp-s1 text-center max-w-2xl mx-auto">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-4">
@@ -768,7 +768,7 @@ const Login = () => {
             </p>
             <button
               onClick={() => setShowLoginForm(true)}
-              className="group inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white text-indigo-950
+              className="group inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white text-black
                          text-sm font-bold rounded-xl hover:bg-slate-100 active:scale-[0.97] transition-all"
             >
               Go to sign in
