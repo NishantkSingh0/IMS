@@ -87,7 +87,7 @@ const MainLayout = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg transform transition-all duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 overflow-hidden bg-white shadow-lg transform transition-[width,transform] duration-300 ease-in-out lg:translate-x-0 ${
           collapsed ? 'lg:w-20' : 'lg:w-64'
         } ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
@@ -103,7 +103,13 @@ const MainLayout = () => {
                   className="w-full h-full object-contain"
                 />              
               </div>
-              <div className={collapsed ? 'lg:hidden' : ''}>
+              <div
+                className={`overflow-hidden whitespace-nowrap transition-[opacity,max-width,transform] duration-300 ease-in-out ${
+                  collapsed
+                    ? 'lg:max-w-0 lg:-translate-x-2 lg:opacity-0'
+                    : 'lg:max-w-40 lg:translate-x-0 lg:opacity-100'
+                }`}
+              >
                 <h1 className="text-black font-bold text-lg">IMS</h1>
                 <p className="text-gray-800 text-xs capitalize">{user?.role} Dashboard</p>
               </div>
@@ -135,8 +141,20 @@ const MainLayout = () => {
                 }
                 onClick={() => setSidebarOpen(false)}
               >
-                <item.icon className={`w-5 h-5 ${collapsed ? 'lg:mr-0' : ''} mr-3`} />
-                <span className={collapsed ? 'lg:hidden' : ''}>{item.name}</span>
+                <item.icon
+                  className={`w-5 h-5 flex-shrink-0 transition-[margin] duration-300 ${
+                    collapsed ? 'mr-3 lg:mr-0' : 'mr-3'
+                  }`}
+                />
+                <span
+                  className={`overflow-hidden whitespace-nowrap transition-[opacity,max-width,transform] duration-300 ease-in-out ${
+                    collapsed
+                      ? 'lg:max-w-0 lg:-translate-x-2 lg:opacity-0'
+                      : 'lg:max-w-40 lg:translate-x-0 lg:opacity-100'
+                  }`}
+                >
+                  {item.name}
+                </span>
               </NavLink>
             ))}
             {/* Clicking the empty area below the menu collapses/expands the sidebar (desktop) */}
@@ -158,7 +176,13 @@ const MainLayout = () => {
                 </div>
               </div>
 
-              <div className={`ml-3 flex-1 min-w-0 ${collapsed ? 'lg:hidden' : ''}`}>
+              <div
+                className={`ml-3 flex-1 min-w-0 overflow-hidden whitespace-nowrap transition-[opacity,max-width,transform] duration-300 ease-in-out ${
+                  collapsed
+                    ? 'lg:max-w-0 lg:-translate-x-2 lg:opacity-0'
+                    : 'lg:max-w-40 lg:translate-x-0 lg:opacity-100'
+                }`}
+              >
                 <p className="text-sm font-medium text-gray-700 truncate">
                   {user?.full_name || 'User'}
                 </p>
@@ -181,7 +205,7 @@ const MainLayout = () => {
       </aside>
 
       {/* Main content */}
-      <div className={`transition-all duration-300 ${collapsed ? 'lg:pl-20' : 'lg:pl-64'}`}>
+      <div className={`transition-[padding] duration-300 ease-in-out ${collapsed ? 'lg:pl-20' : 'lg:pl-64'}`}>
         {/* Top navbar */}
         <header className="sticky top-0 z-30 bg-white shadow-sm">
           <div className="flex items-center justify-between h-16 px-4">
